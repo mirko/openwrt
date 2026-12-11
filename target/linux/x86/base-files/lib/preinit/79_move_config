@@ -8,11 +8,15 @@ move_config() {
 	if export_bootdevice && export_partdevice partdev 1; then
 		mkdir -p /boot
 		part_magic_fat "/dev/$partdev" && parttype=vfat
-		mount -t $parttype -o rw,noatime "/dev/$partdev" /boot
-		if [ -f "/boot/$BACKUP_FILE" ]; then
-			mv -f "/boot/$BACKUP_FILE" /
+		# The kernel and the GRUB files are located in the boot/
+		# directory of the partition. Mount the partition on /mnt
+		# temporarily, so that /boot ends up as a single mount.
+		mount -t $parttype -o rw,noatime "/dev/$partdev" /mnt
+		if [ -f "/mnt/$BACKUP_FILE" ]; then
+			mv -f "/mnt/$BACKUP_FILE" /
 		fi
-		mount --bind /boot/boot /boot
+		mount --bind /mnt/boot /boot
+		umount /mnt
 	fi
 }
 
